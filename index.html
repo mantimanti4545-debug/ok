@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Kodlama Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    #container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        width: 90%;
+        max-width: 700px;
+        text-align: center;
+    }
+    h1, h2 {
+        color: #333;
+    }
+    button {
+        padding: 12px 25px;
+        margin: 10px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background-color: #4CAF50;
+        color: white;
+        transition: 0.3s;
+    }
+    button:hover {
+        background-color: #45a049;
+    }
+    .question {
+        margin: 20px 0;
+        font-size: 18px;
+    }
+    .options button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        background-color: #2196F3;
+    }
+    .options button:hover {
+        background-color: #0b7dda;
+    }
+    #progress {
+        margin-top: 15px;
+    }
+</style>
+</head>
+<body>
+<div id="container">
+    <h1>Web Kodlama Öğren ve Quiz</h1>
+    <div id="startScreen">
+        <p>Merhaba! Bu uygulama ile HTML, CSS ve JavaScript öğrenip quiz çözebilirsin. 30 Level ve her level 15 soru içerir. Hazır mısın?</p>
+        <button onclick="startQuiz()">Başla</button>
+    </div>
+    <div id="quizScreen" style="display:none;">
+        <h2 id="levelTitle"></h2>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <button id="nextBtn" style="display:none;" onclick="nextQuestion()">Sonraki</button>
+        <div id="progress"></div>
+    </div>
+    <div id="endScreen" style="display:none;">
+        <h1>Tebrikler!</h1>
+        <p>Artık web kodluyorsunuz! HTML, CSS ve JavaScript temellerini öğrendiniz.</p>
+    </div>
+</div>
+
+<script>
+const totalLevels = 30;
+const questionsPerLevel = 15;
+
+// Örnek sorular, istersen genişletebilirsin
+const sampleQuestions = [
+    {q:"HTML nedir?", options:["Programlama dili","Markup dili","Veritabanı","Tarayıcı"], answer:1},
+    {q:"CSS ile ne yapılır?", options:["Stil verir","Veri kaydeder","Sunucu çalıştırır","Hata ayıklar"], answer:0},
+    {q:"JS ne anlama gelir?", options:["Java Script","Just Script","Jump Script","Join Script"], answer:0},
+    {q:"<p> etiketi ne işe yarar?", options:["Başlık oluşturur","Paragraf oluşturur","Liste oluşturur","Link oluşturur"], answer:1},
+    {q:"CSS'de arka plan rengi nasıl değiştirilir?", options:["color:red","background:red","bgcolor:red","font:red"], answer:1},
+    {q:"JS'de değişken tanımlama nasıl yapılır?", options:["var x = 5;","x := 5;","let x 5;","define x = 5;"], answer:0},
+    {q:"HTML'de link nasıl eklenir?", options:["<a href='#'>Link</a>","<link>","<url>","<href>"], answer:0},
+    {q:"CSS ile yazı boyutu nasıl ayarlanır?", options:["font-size","text-size","font-style","text-style"], answer:0},
+    {q:"JS'de konsola yazı yazdırma?", options:["print('Merhaba')","console.log('Merhaba')","echo('Merhaba')","alert('Merhaba')"], answer:1},
+    {q:"HTML'de resim eklemek için hangi etiket?", options:["<image>","<img>","<pic>","<src>"], answer:1},
+    {q:"CSS'de class seçici nasıl yazılır?", options:[".class","#class","class","*class"], answer:0},
+    {q:"JS'de fonksiyon tanımı nasıl yapılır?", options:["function myFunc(){}","func myFunc(){}","def myFunc(){}","myFunc() => {}"], answer:0},
+    {q:"HTML'de başlık etiketi hangisidir?", options:["<h1>","<head>","<title>","<header>"], answer:0},
+    {q:"CSS ile metin rengini değiştirme?", options:["color","background-color","font-style","text-color"], answer:0},
+    {q:"JS'de yorum satırı nasıl yazılır?", options:["// yorum","<!-- yorum -->","/* yorum */","# yorum"], answer:0}
+];
+
+let currentLevel = 1;
+let currentQuestion = 0;
+let shuffledQuestions = [];
+
+function startQuiz() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+    loadLevel(currentLevel);
+}
+
+function loadLevel(level) {
+    document.getElementById("levelTitle").innerText = `Level ${level}`;
+    // Soruları karıştır
+    shuffledQuestions = shuffleArray([...sampleQuestions]);
+    currentQuestion = 0;
+    showQuestion();
+    updateProgress();
+}
+
+function showQuestion() {
+    const q = shuffledQuestions[currentQuestion];
+    document.getElementById("question").innerText = `${currentQuestion+1}. ${q.q}`;
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => selectAnswer(index);
+        optionsDiv.appendChild(btn);
+    });
+    document.getElementById("nextBtn").style.display = "none";
+}
+
+function selectAnswer(index) {
+    const correct = shuffledQuestions[currentQuestion].answer;
+    if(index === correct){
+        alert("Doğru!");
+    } else {
+        alert(`Yanlış! Doğru cevap: ${shuffledQuestions[currentQuestion].options[correct]}`);
+    }
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if(currentQuestion >= questionsPerLevel){
+        currentLevel++;
+        if(currentLevel > totalLevels){
+            endQuiz();
+        } else {
+            loadLevel(currentLevel);
+        }
+    } else {
+        showQuestion();
+    }
+    updateProgress();
+}
+
+function updateProgress() {
+    document.getElementById("progress").innerText = `Level: ${currentLevel} | Soru: ${currentQuestion+1}/${questionsPerLevel}`;
+}
+
+function endQuiz() {
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("endScreen").style.display = "block";
+}
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+</script>
+</body>
+</html>
